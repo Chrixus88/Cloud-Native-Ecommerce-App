@@ -108,9 +108,14 @@ jobs:
         env:
           CHANGED: ${{ needs.changes.outputs[matrix.filter] }}
           EVENT_NAME: ${{ github.event_name }}
-          SELECTED_SERVICE: ${{ inputs.service }}
+          SELECTED_SERVICE: ${{ github.event.inputs.service }}
           SERVICE: ${{ matrix.service }}
         run: |
+          echo "Event: $EVENT_NAME"
+          echo "Selected service: $SELECTED_SERVICE"
+          echo "Current matrix service: $SERVICE"
+          echo "Changed: $CHANGED"
+
           if [ "$EVENT_NAME" = "push" ] && [ "$CHANGED" = "true" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$SELECTED_SERVICE" = "$SERVICE" ]; then
