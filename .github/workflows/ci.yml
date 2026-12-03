@@ -7,6 +7,19 @@ on:
       - main
 
   workflow_dispatch:
+    inputs:
+      service:
+        description: 'Select the microservice to build'
+        required: true
+        type: choice
+        options:
+          - product-service
+          - identity-service
+          - cart-service
+          - inventory-service
+          - order-service
+          - payment-service
+          - api-gateway
 
 permissions:
   contents: read
@@ -95,8 +108,12 @@ jobs:
         env:
           CHANGED: ${{ needs.changes.outputs[matrix.filter] }}
           EVENT_NAME: ${{ github.event_name }}
+          SELECTED_SERVICE: ${{ inputs.service }}
+          SERVICE: ${{ matrix.service }}
         run: |
-          if [ "$CHANGED" = "true" ] || [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+          if [ "$EVENT_NAME" = "push" ] && [ "$CHANGED" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$SELECTED_SERVICE" = "$SERVICE" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
